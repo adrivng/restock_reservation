@@ -55,6 +55,12 @@ public class PagoService {
         return procesarPago(reservaId, claveIdempotencia, null);
     }
 
+    /**
+     * Cobra una reserva PENDIENTE_PAGO usando el medio de pago indicado.
+     *
+     * Si la clave de idempotencia ya fue usada, devuelve el pago existente
+     * sin volver a llamar a Stripe.
+     */
     public Pago procesarPago(Long reservaId, String claveIdempotencia, String tarjeta) {
         String clave = normalizarClave(claveIdempotencia);
 
@@ -96,7 +102,7 @@ public class PagoService {
             pagoTransaccionalService.marcarFallido(pago.getId(),
                     "Pago rechazado: " + e.getMessage());
             throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED,
-                    "El pago fue rechazado: " + e.getMessage());
+                    "El pago fue rechazado");
         } catch (StripeException e) {
             pagoTransaccionalService.marcarFallido(pago.getId(),
                     "Error de Stripe: " + e.getMessage());

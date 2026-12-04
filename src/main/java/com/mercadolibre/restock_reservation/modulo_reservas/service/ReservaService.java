@@ -31,13 +31,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.List;
 
-/**
- * Reglas de negocio de la reserva: crear, expirar, decidir y cancelar.
- *
- * La reserva nace PENDIENTE_PAGO y ocupa cupo del producto. Cuando el
- * comprador paga, la reserva pasa a PAGADA y espera stock. La asignación
- * FIFO vive en {@link AsignacionService}.
- */
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -75,8 +69,8 @@ public class ReservaService {
         if (comprometidas + request.getCantidad() > producto.getLimiteUnidades()) {
             long disponibles = Math.max(0, producto.getLimiteUnidades() - comprometidas);
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Ya tenés " + comprometidas + " unidades activas de este producto. "
-                            + "Podés reservar hasta " + disponibles + " más.");
+                    "Ya tienes " + comprometidas + " unidades activas de este producto. "
+                            + "Puedes reservar hasta " + disponibles + " más.");
         }
 
         Reserva reserva = Reserva.crear(
