@@ -24,8 +24,12 @@ import java.util.Map;
  *   <li>{@code reembolso.queue}: consumidor de la SAGA de reembolso.</li>
  *   <li>{@code notificaciones.queue}: copia de todos los eventos (log).</li>
  *   <li>{@code auditoria.queue}: copia de todos los eventos, sin consumidor.</li>
+ *   <li>{@code mule.eventos.queue}: eventos que consume el flow de Mule.</li>
  *   <li>{@code restock.dlq}: destino final cuando se agotan los reintentos.</li>
  * </ul>
+ *
+ * La cola de Mule se declara sin dead-letter porque el flow de Mule ya
+ * maneja sus errores y la crea con esa misma configuración.
  */
 @Configuration
 public class RabbitMQConfig {
@@ -38,6 +42,7 @@ public class RabbitMQConfig {
     public static final String QUEUE_REEMBOLSO = "reembolso.queue";
     public static final String QUEUE_NOTIFICACIONES = "notificaciones.queue";
     public static final String QUEUE_AUDITORIA = "auditoria.queue";
+    public static final String QUEUE_MULE_EVENTOS = "mule.eventos.queue";
 
     @Bean
     public TopicExchange exchange() {
@@ -84,6 +89,15 @@ public class RabbitMQConfig {
         return colaConDeadLetter(QUEUE_AUDITORIA);
     }
 
+    /**
+     * La cola que consume Mule. Debe ser durable y no llevar argumentos de
+     * dead-letter para que coincida con la declaración del flow de Mule.
+     */
+    @Bean
+    public Queue muleEventosQueue() {
+        return QueueBuilder.durable(QUEUE_MULE_EVENTOS).build();
+    }
+
     @Bean
     public Declarables asignacionBindings(@Qualifier("asignacionQueue") Queue asignacionQueue,
                                           TopicExchange exchange) {
@@ -110,6 +124,12 @@ public class RabbitMQConfig {
     public Binding auditoriaBinding(@Qualifier("auditoriaQueue") Queue auditoriaQueue,
                                     TopicExchange exchange) {
         return BindingBuilder.bind(auditoriaQueue).to(exchange).with("#");
+    }
+
+    @Bean
+    public Binding muleEventosBinding(@Qualifier("muleEventosQueue") Queue muleEventosQueue,
+                                      TopicExchange exchange) {
+        return BindingBuilder.bind(muleEventosQueue).to(exchange).with("#");
     }
 
     // ---------------------------------------------------------------
