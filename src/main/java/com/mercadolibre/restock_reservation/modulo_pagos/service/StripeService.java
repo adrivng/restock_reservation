@@ -1,6 +1,7 @@
 package com.mercadolibre.restock_reservation.modulo_pagos.service;
 
 import com.stripe.Stripe;
+import com.stripe.exception.ApiConnectionException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
 import com.stripe.model.Refund;
@@ -29,15 +30,15 @@ public class StripeService {
     }
 
     public PaymentIntent crearPago(Long reservaId, BigDecimal monto,
-                                   String moneda, String claveIdempotencia) throws StripeException {
+                                   String moneda, String claveIdempotencia,
+                                   String tarjeta) throws StripeException {
         long montoEnCentavos = monto.multiply(BigDecimal.valueOf(100)).longValue();
 
         PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
                 .setAmount(montoEnCentavos)
                 .setCurrency(moneda)
                 .setDescription("Pago Reserva ID: " + reservaId)
-                // Tarjeta de prueba de Stripe (Visa 4242)
-                .setPaymentMethod("pm_card_visa")
+                .setPaymentMethod(resolverPaymentMethod(tarjeta))
                 .setConfirm(true)
                 .setAutomaticPaymentMethods(
                         PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
@@ -53,6 +54,26 @@ public class StripeService {
                 .build();
 
         return PaymentIntent.create(params, options);
+    }
+
+    /**
+     * Traduce el token cosmético del demo a un PaymentMethod de prueba de
+     * Stripe. Así se pueden mostrar los casos de rechazo y de pasarela caída
+     * sin cambiar el resto del flujo.
+     */
+    private String resolverPaymentMethod(String tarjeta) throws ApiConnectionException {
+        if (tarjeta == null) {
+            return "pm_card_visa";
+        }
+
+        String token = tarjeta.trim().toLowerCase();
+        if (token.contains("gatewaydown") || token.contains("pasarela-caida")) {
+            throw new ApiConnectionException("Pasarela de pago no disponible (simulación)");
+        }
+        if (token.contains("chargedeclined") || token.contains("sin-fondos")) {
+            return "pm_card_chargeDeclinedInsufficientFunds";
+        }
+        return "pm_card_visa";
     }
 
     public Refund reembolsar(String paymentIntentId, BigDecimal monto,

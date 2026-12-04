@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mercado Liebre — Reserva de Stock</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" href="/img/liebre.ico" type="image/x-icon">
 </head>
 <body class="bg-[#EDEDED] text-slate-800 min-h-screen flex flex-col">
 
@@ -40,28 +41,35 @@
 
   <!-- Selector discreto de publicación para la demo -->
   <div class="max-w-6xl w-full mx-auto px-4 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-    <div class="flex items-center gap-2">
-      <span>Publicación activa:</span>
-      <select id="selector-producto" onchange="cambiarProducto()"
-        class="bg-white border border-slate-300 rounded px-2.5 py-1 text-slate-700 font-medium shadow-sm">
-        <option value="1"
-          data-titulo="Zapatillas Urbanas Edición Limitada"
-          data-precio="100"
-          data-img="/img/zapatillas.webp"
-          data-desc="Calzado deportivo con amortiguación reactiva. Alta demanda y reposición limitada.">
-          #1 — Zapatillas (S/ 100.00)
-        </option>
-        <option value="2"
-          data-titulo="Gorra Colección Oficial"
-          data-precio="50"
-          data-img="/img/gorra.webp"
-          data-desc="Gorra ajustable de edición especial con envío rápido.">
-          #2 — Gorra Test (S/ 50.00)
-        </option>
-      </select>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span>Publicación activa:</span>
+        <select id="selector-producto" onchange="cambiarProducto()"
+          class="bg-white border border-slate-300 rounded px-2.5 py-1 text-slate-700 font-medium shadow-sm">
+          <option value="1"
+            data-titulo="Zapatillas Urbanas Edición Limitada"
+            data-precio="100"
+            data-img="/img/zapatillas.webp"
+            data-desc="Calzado deportivo con amortiguación reactiva. Alta demanda y reposición limitada.">
+            #1 — Zapatillas (S/ 100.00)
+          </option>
+          <option value="2"
+            data-titulo="Gorra Colección Oficial"
+            data-precio="50"
+            data-img="/img/gorra.webp"
+            data-desc="Gorra ajustable de edición especial con envío rápido.">
+            #2 — Gorra Test (S/ 50.00)
+          </option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="comprador-id">Comprador ID:</label>
+        <input type="number" id="comprador-id" value="1" min="1"
+          class="w-16 bg-white border border-slate-300 rounded px-2 py-1 text-slate-700 font-medium shadow-sm" />
+      </div>
     </div>
     <div id="badge-demanda" class="bg-white px-3 py-1 rounded-full border border-slate-200 text-slate-600">
-      <span id="demanda-count">0</span> personas en lista de espera
+      <span id="demanda-count">0</span> unidades pendientes de entrega
     </div>
   </div>
 
@@ -101,7 +109,7 @@
           </p>
           <ul class="text-xs space-y-1 text-slate-500 pt-1">
             <li>• Reserva temporal garantizada mientras completas tu pago.</li>
-            <li>• Si se agota, puedes unirte a la fila virtual automática.</li>
+            <li>• Si no hay stock, reservas igual: pagas y esperas tu turno FIFO.</li>
           </ul>
         </div>
       </div>
@@ -130,39 +138,11 @@
               class="w-full bg-[#3483FA] hover:bg-[#2968C8] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm py-3 px-4 rounded-md shadow-sm transition">
               Reservar ahora
             </button>
-          </div>
-
-          <!-- Estado B: Sin Stock -> Lista de Espera -->
-          <div id="panel-sin-stock" class="hidden space-y-3 bg-amber-50 border border-amber-200 rounded-md p-3">
-            <div class="flex items-start gap-2">
-              <span class="text-base">⏳</span>
-              <div>
-                <p class="text-xs font-bold text-amber-900">¡Ups! Stock agotado temporalmente</p>
-                <p class="text-[11px] text-amber-800 mt-0.5">
-                  Todas las unidades están reservadas. Únete a la lista de espera y te asignaremos la primera unidad que se libere.
-                </p>
-              </div>
-            </div>
-            <button id="btn-espera" onclick="unirseListaEspera()"
-              class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs py-2.5 px-3 rounded-md transition">
-              Notificarme y entrar a la fila
-            </button>
-            <button type="button" onclick="volverAReservar()"
-              class="w-full text-[11px] text-slate-500 hover:text-slate-700 underline">
-              Volver a intentar reserva
-            </button>
-          </div>
-
-          <!-- Estado C: En Lista de Espera Confirmado -->
-          <div id="panel-en-fila" class="hidden space-y-2 bg-blue-50 border border-blue-200 rounded-md p-3">
-            <p class="text-xs font-bold text-blue-900">✅ ¡Ya estás en la lista de espera!</p>
-            <p id="texto-fila" class="text-[11px] text-blue-800">
-              Turno registrado. Cuando el vendedor reponga stock, tu reserva se creará automáticamente.
+            <p id="mensaje-reserva" class="hidden text-[11px] leading-relaxed"></p>
+            <p class="text-[11px] text-slate-500">
+              Aunque el producto esté sin stock, la reserva se crea y queda esperando la
+              asignación FIFO después del pago.
             </p>
-            <button type="button" onclick="volverAReservar()"
-              class="w-full mt-1 bg-white border border-blue-300 text-blue-700 text-xs font-medium py-1.5 rounded">
-              Volver al producto
-            </button>
           </div>
 
           <!-- Garantías -->
@@ -204,6 +184,24 @@
             <span class="text-slate-500">Precio unitario:</span>
             <span class="font-semibold text-slate-800">S/ <span id="chk-precio-unit">0.00</span></span>
           </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Estado:</span>
+            <span id="chk-estado" class="font-semibold text-[#3483FA]">PENDIENTE_PAGO</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Asignadas / pendientes:</span>
+            <span class="font-semibold text-slate-800">
+              <span id="chk-asignadas">0</span> / <span id="chk-pendientes">0</span>
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Entrega límite:</span>
+            <span id="chk-entrega" class="text-right text-xs text-slate-700">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Gracia:</span>
+            <span id="chk-gracia" class="text-right text-xs text-slate-700">-</span>
+          </div>
           <div class="flex justify-between text-base pt-2 border-t border-slate-100">
             <span class="font-bold text-slate-800">Total a pagar:</span>
             <span class="font-bold text-slate-900">S/ <span id="chk-monto">0.00</span></span>
@@ -217,6 +215,7 @@
             <option value="tok_visa">💳 Visa terminada en 4242</option>
             <option value="tok_mastercard">💳 Mastercard terminada en 5555</option>
             <option value="tok_chargeDeclined">💳 Tarjeta sin fondos (Simular rechazo)</option>
+            <option value="tok_gatewayDown">⚠️ Simular pasarela caída</option>
             <option value="ADD_CARD">➕ Agregar tarjeta</option>
           </select>
 
@@ -250,15 +249,22 @@
             class="w-full bg-[#3483FA] hover:bg-[#2968C8] text-white font-bold text-sm py-3 px-4 rounded-md shadow transition">
             Pagar
           </button>
+          <button type="button" onclick="actualizarEstadoReserva()"
+            class="w-full bg-white hover:bg-slate-100 text-[#3483FA] font-semibold text-xs py-2.5 px-4 rounded-md border border-[#3483FA] transition">
+            Actualizar estado
+          </button>
           <button type="button" onclick="cancelarReservaUI()"
             class="w-full bg-white hover:bg-slate-100 text-slate-600 font-semibold text-xs py-2.5 px-4 rounded-md border border-slate-300 transition">
-            Cancelar
+            Cancelar reserva
           </button>
         </div>
       </div>
 
       <!-- Resultado del pago para el comprador -->
       <div id="resultado-pago" class="hidden mt-4 p-4 rounded-lg text-sm"></div>
+
+      <!-- Detalle del estado de la reserva (asignación FIFO, plazos) -->
+      <div id="estado-reserva" class="hidden mt-4 p-4 rounded-lg text-sm"></div>
     </div>
 
     <!-- Panel colapsable de utilidades para la sustentación (Oculto por defecto) -->
@@ -280,6 +286,10 @@
               + Reponer Stock
             </button>
           </div>
+          <button type="button" onclick="verColaFifo()"
+            class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3 py-1.5 rounded">
+            Ver cola FIFO del producto
+          </button>
           <p id="admin-feedback" class="text-[11px] text-emerald-400"></p>
         </div>
 
@@ -357,14 +367,14 @@
       document.getElementById("ui-cuota").textContent = (prod.precio / 12).toFixed(2);
       document.getElementById("ui-desc").textContent = prod.desc;
       document.getElementById("producto-img").src = prod.img;
-      volverAReservar();
-      actualizarDemanda();
-    }
 
-    function volverAReservar() {
-      document.getElementById("panel-reservar").classList.remove("hidden");
-      document.getElementById("panel-sin-stock").classList.add("hidden");
-      document.getElementById("panel-en-fila").classList.add("hidden");
+      if (timerInterval) clearInterval(timerInterval);
+      reservaActual = null;
+      document.getElementById("seccion-checkout").classList.add("hidden");
+      document.getElementById("resultado-pago").classList.add("hidden");
+      document.getElementById("estado-reserva").classList.add("hidden");
+      document.getElementById("mensaje-reserva").classList.add("hidden");
+      actualizarDemanda();
     }
 
     async function actualizarDemanda() {
@@ -373,115 +383,184 @@
         const res = await fetch(`${SPRING_URL}/productos/${prod.id}/demanda`);
         if (res.ok) {
           const data = await res.json();
-          document.getElementById("demanda-count").textContent = data.compradoresEnEspera ?? 0;
+          document.getElementById("demanda-count").textContent = data.unidadesPendientes ?? 0;
         }
       } catch (_) {}
     }
 
-    // 1. Comprador reserva producto
+    function formatearFecha(iso) {
+      if (!iso) return "-";
+      return new Date(iso).toLocaleString("es-PE", {
+        dateStyle: "short",
+        timeStyle: "short"
+      });
+    }
+
+    async function leerJsonSeguro(res) {
+      try {
+        return await res.json();
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function mostrarMensajeReserva(texto, esError) {
+      const box = document.getElementById("mensaje-reserva");
+      box.textContent = texto;
+      box.className = esError
+        ? "text-[11px] leading-relaxed text-rose-700 bg-rose-50 border border-rose-200 rounded p-2"
+        : "text-[11px] leading-relaxed text-emerald-700 bg-emerald-50 border border-emerald-200 rounded p-2";
+    }
+
+    // 1. Comprador reserva producto (aunque no haya stock)
     async function reservarProducto() {
       const prod = getProductoSeleccionado();
       const inputCant = document.getElementById("input-cantidad");
       const cantidad = parseInt(inputCant.value, 10);
+      const usuarioId = parseInt(document.getElementById("comprador-id").value, 10);
 
-      if (isNaN(cantidad) || cantidad < 0 || cantidad > 100) {
+      if (isNaN(cantidad) || cantidad < 1 || cantidad > 100) {
         validarCantidad(inputCant);
+        if (cantidad === 0) alert("Debes reservar al menos 1 unidad.");
         return;
       }
-      if (cantidad === 0) {
-        alert("Debes reservar al menos 1 unidad.");
+      if (isNaN(usuarioId) || usuarioId < 1) {
+        alert("Ingresa un ID de comprador válido.");
         return;
       }
 
       const btn = document.getElementById("btn-reservar");
       btn.disabled = true;
-      btn.textContent = "Reservando unidad...";
+      btn.textContent = "Reservando...";
 
       try {
         const res = await fetch(`${SPRING_URL}/reservas`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ productoId: prod.id, cantidad })
+          body: JSON.stringify({ usuarioId, productoId: prod.id, cantidad })
         });
 
         if (res.ok) {
           const reserva = await res.json();
           reservaActual = reserva;
-          logTech(`POST /reservas ➔ 200 OK (Reserva #${reserva.id}, vence ${reserva.fechaVencimiento})`);
+          logTech(`POST /reservas ➔ 201 (Reserva #${reserva.id}, pagar hasta ${formatearFecha(reserva.fechaLimitePago)})`);
+          mostrarMensajeReserva(
+            `Reserva #${reserva.id} creada. Pagá antes de ${formatearFecha(reserva.fechaLimitePago)}.`,
+            false
+          );
           mostrarCheckout(reserva, prod);
         } else {
-          const errText = await res.text();
-          logTech(`POST /reservas ➔ ${res.status} (${errText})`);
-          document.getElementById("panel-reservar").classList.add("hidden");
-          document.getElementById("panel-sin-stock").classList.remove("hidden");
+          const error = await leerJsonSeguro(res);
+          const mensaje = error.message || error.error || `HTTP ${res.status}`;
+          logTech(`POST /reservas ➔ ${res.status} (${mensaje})`);
+          mostrarMensajeReserva(`No se pudo reservar: ${mensaje}`, true);
+          document.getElementById("seccion-checkout").classList.add("hidden");
         }
       } catch (err) {
         logTech(`Error de conexión con Spring: ${err.message}`);
-        alert("No se pudo conectar con el servidor de reservas (Spring :8080).");
+        mostrarMensajeReserva("No se pudo conectar con Spring (:8080).", true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Reservar ahora";
       }
     }
 
-    // 2. Comprador entra a lista de espera
-    async function unirseListaEspera() {
-      const prod = getProductoSeleccionado();
-      const cantidad = parseInt(document.getElementById("input-cantidad").value, 10) || 1;
-
-      try {
-        const res = await fetch(`${SPRING_URL}/productos/${prod.id}/lista-espera`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ compradorId: 1, cantidad })
-        });
-        const data = await res.json();
-        logTech(`POST /productos/${prod.id}/lista-espera ➔ ${res.status} (ID fila #${data.id})`);
-
-        document.getElementById("panel-sin-stock").classList.add("hidden");
-        document.getElementById("panel-en-fila").classList.remove("hidden");
-        document.getElementById("texto-fila").textContent =
-          `Solicitud #${data.id} registrada para ${cantidad} unidad(es). Te avisaremos apenas haya reposición.`;
-        actualizarDemanda();
-      } catch (err) {
-        logTech(`Error lista de espera: ${err.message}`);
-      }
-    }
-
-    // 3. Mostrar Checkout con cuenta regresiva
+    // 2. Mostrar checkout con cuenta regresiva
     function mostrarCheckout(reserva, prod) {
       const sec = document.getElementById("seccion-checkout");
       sec.classList.remove("hidden");
       document.getElementById("resultado-pago").classList.add("hidden");
 
-      const monto = reserva.monto ?? (prod.precio * reserva.cantidad);
+      const cantidad = reserva.cantidadSolicitada ?? 1;
+      const unitario = reserva.precioUnitario ?? prod.precio;
+      const monto = reserva.subtotal ?? (unitario * cantidad);
       document.getElementById("chk-producto").textContent = prod.titulo;
-      document.getElementById("chk-cantidad").textContent = reserva.cantidad;
-      document.getElementById("chk-precio-unit").textContent = Number(prod.precio).toFixed(2);
+      document.getElementById("chk-cantidad").textContent = cantidad;
+      document.getElementById("chk-precio-unit").textContent = Number(unitario).toFixed(2);
       document.getElementById("chk-monto").textContent = Number(monto).toFixed(2);
 
-      iniciarTemporizador(reserva.fechaVencimiento);
+      pintarEstado(reserva);
+      iniciarTemporizador(reserva.fechaLimitePago);
       sec.scrollIntoView({ behavior: "smooth" });
     }
 
-    function cancelarReservaUI() {
-      if (timerInterval) clearInterval(timerInterval);
-      if (reservaActual) {
-        logTech(`Confirmación cancelada en pantalla (Reserva #${reservaActual.id} quedará pendiente hasta expirar).`);
-      }
-      reservaActual = null;
-      document.getElementById("seccion-checkout").classList.add("hidden");
-      document.getElementById("resultado-pago").classList.add("hidden");
+    function pintarEstado(reserva) {
+      document.getElementById("chk-estado").textContent = reserva.estado;
+      document.getElementById("chk-asignadas").textContent = reserva.cantidadAsignada ?? 0;
+      document.getElementById("chk-pendientes").textContent = reserva.cantidadPendiente ?? 0;
+      document.getElementById("chk-entrega").textContent = formatearFecha(reserva.fechaLimiteEntrega);
+      document.getElementById("chk-gracia").textContent = formatearFecha(reserva.fechaLimiteGracia);
+
+      const finales = ["COMPLETADA", "EXPIRADA", "CANCELADA_POR_USUARIO", "CANCELADA_POR_DEMORA"];
+      const box = document.getElementById("estado-reserva");
+      box.className = finales.includes(reserva.estado)
+        ? "mt-4 p-4 rounded-lg text-sm bg-slate-50 border border-slate-300 text-slate-800"
+        : "mt-4 p-4 rounded-lg text-sm bg-blue-50 border border-blue-200 text-blue-900";
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <strong>Estado: ${reserva.estado}</strong><br>
+        Asignadas: ${reserva.cantidadAsignada ?? 0} · Pendientes: ${reserva.cantidadPendiente ?? 0}<br>
+        Entrega límite: ${formatearFecha(reserva.fechaLimiteEntrega)}<br>
+        Gracia: ${formatearFecha(reserva.fechaLimiteGracia)}
+        ${reserva.montoPagado ? `<br>Monto pagado: S/ ${Number(reserva.montoPagado).toFixed(2)}` : ""}
+      `;
     }
 
-    function iniciarTemporizador(fechaVencimientoISO) {
+    async function actualizarEstadoReserva() {
+      if (!reservaActual) {
+        alert("Primero crea una reserva.");
+        return;
+      }
+      try {
+        const res = await fetch(`${SPRING_URL}/reservas/${reservaActual.id}`);
+        const detalle = await leerJsonSeguro(res);
+        if (!res.ok || !detalle.reserva) {
+          logTech(`GET /reservas/${reservaActual.id} ➔ ${res.status}`);
+          return;
+        }
+        reservaActual = { ...reservaActual, ...detalle.reserva };
+        pintarEstado(detalle.reserva);
+        actualizarDemanda();
+        logTech(`GET /reservas/${detalle.reserva.id} ➔ ${detalle.reserva.estado} `
+          + `(asignadas ${detalle.reserva.cantidadAsignada}, pendientes ${detalle.reserva.cantidadPendiente})`);
+      } catch (err) {
+        logTech(`Error actualizando estado: ${err.message}`);
+      }
+    }
+
+    async function cancelarReservaUI() {
+      if (!reservaActual) return;
+      if (!confirm("¿Cancelar la reserva? Si ya pagaste, se inicia el reembolso.")) return;
+
+      try {
+        const res = await fetch(`${SPRING_URL}/reservas/${reservaActual.id}/cancelar`, {
+          method: "POST"
+        });
+        const data = await leerJsonSeguro(res);
+        if (res.ok) {
+          if (timerInterval) clearInterval(timerInterval);
+          reservaActual = { ...reservaActual, ...data };
+          pintarEstado(data);
+          actualizarDemanda();
+          logTech(`POST /reservas/${data.id}/cancelar ➔ 200 (${data.estado})`);
+        } else {
+          const mensaje = data.message || data.error || `HTTP ${res.status}`;
+          logTech(`POST /reservas/${reservaActual.id}/cancelar ➔ ${res.status} (${mensaje})`);
+          alert(`No se pudo cancelar: ${mensaje}`);
+        }
+      } catch (err) {
+        logTech(`Error cancelando reserva: ${err.message}`);
+      }
+    }
+
+    function iniciarTemporizador(fechaLimitePagoISO) {
       if (timerInterval) clearInterval(timerInterval);
       const timerEl = document.getElementById("chk-timer");
       timerEl.classList.remove("text-rose-600");
       timerEl.classList.add("text-amber-900");
 
       function tick() {
-        const fin = new Date(fechaVencimientoISO).getTime();
+        const fin = new Date(fechaLimitePagoISO).getTime();
         const diff = fin - Date.now();
         if (diff <= 0) {
           timerEl.textContent = "EXPIRADA";
@@ -568,7 +647,7 @@
             tarjeta
           })
         });
-        const data = await res.json();
+        const data = await leerJsonSeguro(res);
         logTech(`POST [Mule] /pagos ➔ HTTP ${res.status} (${JSON.stringify(data)})`);
 
         resBox.classList.remove("hidden");
@@ -576,12 +655,15 @@
           clearInterval(timerInterval);
           resBox.className = "mt-4 p-4 rounded-lg text-sm bg-emerald-50 border border-emerald-300 text-emerald-900";
           resBox.innerHTML = `<strong>🎉 ¡Pago aprobado!</strong> Tu compra está confirmada. Código de operación: <code>${data.codigoTransaccion}</code>.`;
-        } else if (res.status === 503) {
+          setTimeout(actualizarEstadoReserva, 1500);
+        } else if (res.status === 503 || data.estado === "ERROR") {
           resBox.className = "mt-4 p-4 rounded-lg text-sm bg-amber-50 border border-amber-300 text-amber-900";
-          resBox.innerHTML = `<strong>⚠️ Pasarela temporalmente no disponible:</strong> ${data.mensaje}`;
+          resBox.innerHTML = `<strong>⚠️ Pasarela temporalmente no disponible:</strong> ${data.mensaje || "Intentá de nuevo en unos minutos."}`;
+          setTimeout(actualizarEstadoReserva, 1000);
         } else {
           resBox.className = "mt-4 p-4 rounded-lg text-sm bg-rose-50 border border-rose-300 text-rose-900";
-          resBox.innerHTML = `<strong>❌ No pudimos procesar tu pago:</strong> ${data.mensaje || "Intenta con otro medio de pago."}`;
+          resBox.innerHTML = `<strong>❌ No pudimos procesar tu pago:</strong> ${data.mensaje || "Intentá con otro medio de pago."}`;
+          setTimeout(actualizarEstadoReserva, 1000);
         }
       } catch (err) {
         logTech(`Error conectando con Mule (:8081): ${err.message}`);
@@ -605,12 +687,30 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ cantidad })
         });
-        const txt = await res.text();
-        fb.textContent = `✓ ${txt}`;
-        logTech(`POST /productos/${prod.id}/reponer (+${cantidad}) ➔ ${txt}`);
-        actualizarDemanda();
+        const data = await leerJsonSeguro(res);
+        const mensaje = data.mensaje || `HTTP ${res.status}`;
+        fb.textContent = `✓ ${mensaje} (stock ${data.stockDisponible ?? "?"})`;
+        logTech(`POST /productos/${prod.id}/reponer (+${cantidad}) ➔ ${res.status} (${mensaje})`);
+        setTimeout(() => {
+          actualizarEstadoReserva();
+          actualizarDemanda();
+        }, 1500);
       } catch (err) {
         fb.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function verColaFifo() {
+      const prod = getProductoSeleccionado();
+      try {
+        const res = await fetch(`${SPRING_URL}/productos/${prod.id}/cola`);
+        const data = await leerJsonSeguro(res);
+        const resumen = Array.isArray(data)
+          ? data.map(r => ({ id: r.id, estado: r.estado, pendiente: r.cantidadPendiente }))
+          : data;
+        logTech(`GET /productos/${prod.id}/cola ➔ ${res.status} ${JSON.stringify(resumen)}`);
+      } catch (err) {
+        logTech(`Error consultando cola FIFO: ${err.message}`);
       }
     }
 

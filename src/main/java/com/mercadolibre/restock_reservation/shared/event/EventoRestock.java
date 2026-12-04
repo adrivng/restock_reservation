@@ -1,5 +1,6 @@
 package com.mercadolibre.restock_reservation.shared.event;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.mercadolibre.restock_reservation.shared.model.Pago;
 import com.mercadolibre.restock_reservation.shared.model.Reserva;
 import lombok.Getter;
@@ -19,6 +20,10 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @ToString(onlyExplicitlyIncluded = true)
+@JsonPropertyOrder({
+        "reservaId", "productoId", "usuarioId", "cantidad", "stockDisponible",
+        "monto", "tipo", "fecha", "claveIdempotencia", "detalle", "eventoId"
+})
 public class EventoRestock {
 
     public static final String RESERVA_CREADA = "reserva.creada";
